@@ -13,9 +13,21 @@ Both apps are built in Docker. The Node.js on the server is not used and can sta
 
 Run the commands in one SSH session, in this order.
 
-## 1. DNS records in Cloudflare
+## 1. Cloudflare
 
-Under DNS, add two `A` records, `diary` and `api`, with the server's IPv4 address. Set both to **DNS only** (grey cloud). Patients then reach the server directly, without Cloudflare reading along, and Let's Encrypt can check the addresses. Add `AAAA` records only if the server and its NGINX answer on IPv6.
+Under DNS, add two `A` records, `diary` and `api`, with the server's IPv4 address. Leave both **Proxied** (orange cloud), so that the records don't show the server's address.
+
+Then check these settings:
+
+| Setting                                     | Value                                                                                     |
+| ------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| SSL/TLS > Edge Certificates                 | Always Use HTTPS stays **off** until step 6                                               |
+| Caching > Configuration > Browser Cache TTL | **Respect Existing Headers**, or browsers may keep old files                              |
+| Security > Settings > Bot Fight Mode        | **Off**. It can block the app's calls to the backend, and rules can't exempt them from it |
+
+These settings apply to every address of uronext.app.
+
+Being proxied means that Cloudflare handles the traffic unencrypted: visitors' addresses and, for reminders, push addresses and times. Diary entries are not affected, because they never leave the device. Name Cloudflare in the privacy policy.
 
 ## 2. Check the server
 
@@ -24,7 +36,7 @@ nginx -v; dehydrated --version; docker buildx version
 sudo ss -ltnp | grep ':3001 '     # should print nothing
 ```
 
-If port 3001 is taken, change the first `3001` in `127.0.0.1:3001:3001` and the one in the health check in `update.sh`, and the one in `nginx/api.uronext.app.conf`. Ports 80 and 443 have to be open in the firewall.
+If port 3001 is taken, change the first `3001` in `127.0.0.1:3001:3001` and the one in the health check in `update.sh`, and the one in `nginx/api.uronext.app.conf`. Ports 80 and 443 have to be open in the firewall, at least for Cloudflare.
 
 ## 3. Get these files
 
@@ -94,7 +106,24 @@ curl https://api.uronext.app/health           # {"status":"ok"}
 curl -I https://diary.uronext.app/diary       # HTTP/2 200
 ```
 
+In Cloudflare, set SSL/TLS > Overview to **Full (strict)**, so that Cloudflare checks the server's certificate. Any other site under uronext.app on a server then needs a valid certificate too. Always Use HTTPS may now be on; renewals work either way. Run the two checks again.
+
 Then open https://diary.uronext.app on a phone, turn a reminder on and wait for it.
+
+### Optional: let only Cloudflare in
+
+The records no longer show the server's address, but someone who finds it can still reach the server directly. The firewall can prevent that, **if every website on this server is proxied by Cloudflare**. Any other site would stop working.
+
+With ufw, allow Cloudflare first, then remove the rules that open ports 80 and 443 for everyone. Don't touch the rule for SSH.
+
+```sh
+for ip in $(curl -fsS https://www.cloudflare.com/ips-v4; echo; curl -fsS https://www.cloudflare.com/ips-v6); do
+  sudo ufw allow proto tcp from "$ip" to any port 80,443
+done
+sudo ufw status numbered     # then: sudo ufw delete NUMBER
+```
+
+The backend's port 3001 needs no rule. Docker opens it for this server only.
 
 ## 7. Renew certificates by themselves
 
