@@ -24,7 +24,7 @@ npm run dev
 
 ## Put it online
 
-The server is a container (`Dockerfile`). It needs:
+To run it together with the diary on one Linux server with NGINX and Let's Encrypt, follow [deploy/README.md](deploy/README.md). On a container host, use the `Dockerfile`. In both cases it needs:
 
 - **A host that keeps it running all the time**, because it checks every 10 seconds for reminders to send. A platform that stops idle servers, or serverless functions, will miss them.
 - **The settings in `.env.example`** as environment variables. Set `TRUST_PROXY` to match the host; if it is wrong, all patients count as one address for the request limit.
