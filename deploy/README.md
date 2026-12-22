@@ -19,11 +19,11 @@ Under DNS, add two `A` records, `diary` and `api`, with the server's IPv4 addres
 
 Then check these settings:
 
-| Setting                                     | Value                                                                                             |
-| ------------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| SSL/TLS > Edge Certificates                 | Always Use HTTPS stays **off** until step 6                                                       |
-| Caching > Configuration > Browser Cache TTL | **Respect Existing Headers**, or browsers may keep old files                                      |
-| Security > Settings > Bot Fight Mode        | **Off**. It can block the app's calls to the backend, and Cloudflare offers no exception for them |
+| Setting                                     | Value                                                                                     |
+| ------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| SSL/TLS > Edge Certificates                 | Always Use HTTPS stays **off** until step 6                                               |
+| Caching > Configuration > Browser Cache TTL | **Respect Existing Headers**, or browsers may keep old files                              |
+| Security > Settings > Bot Fight Mode        | **Off**. It can block the app's calls to the backend, and rules can't exempt them from it |
 
 These settings apply to every address of uronext.app.
 
