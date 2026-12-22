@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, type OnModuleInit } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import type { Model } from 'mongoose';
 import { nextOccurrence } from './next-occurrence.js';
@@ -8,10 +8,15 @@ import type { ReminderRequest } from './reminder-request.js';
 const DUPLICATE_KEY = 11000;
 
 @Injectable()
-export class RemindersService {
+export class RemindersService implements OnModuleInit {
   constructor(
     @InjectModel(REMINDER_PLAN) private readonly plans: Model<ReminderPlan>,
   ) {}
+
+  /** Without its unique index, one device could be stored, and reminded, twice. */
+  async onModuleInit(): Promise<void> {
+    await this.plans.init();
+  }
 
   async save(id: string, request: ReminderRequest): Promise<void> {
     const now = new Date();

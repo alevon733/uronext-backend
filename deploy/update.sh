@@ -53,7 +53,8 @@ install -d "$base/releases"
 if [ ! -d "$diary" ]; then
   echo "Building the diary, version ${commit::12}"
   rm -rf "$diary.new"
-  docker build --build-arg "NEXT_PUBLIC_API_URL=$api" --output "$diary.new" \
+  docker build --build-arg "NEXT_PUBLIC_API_URL=$api" \
+    --build-arg "BUILD_COMMIT=$commit" --output "$diary.new" \
     --file - "$github/uronext-bladder-diary.git#$commit" <"$here/diary.Dockerfile"
   chmod -R a+rX "$diary.new"
   mv "$diary.new" "$diary"
